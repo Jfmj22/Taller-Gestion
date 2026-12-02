@@ -40,6 +40,13 @@ Secciones: · Inicio · **Taller:** Órdenes, Clientes, Equipos · **Inventario:
 - Orden: `numero` (prefijo + consecutivo), `clienteId`, `equipo{tipo,marca,modelo,serial}`, `estado`, `items[]`, `manoObra`, `abonos[]`, `historial[]`.
 - Préstamo: `productoId`, `cantidad`, `aTipo` (tecnico/cliente), `aId`, `ordenId`, `vence`, `estado` (prestado/devuelto/consumido/danado/perdido).
 
+## Cierre de órdenes
+Botón **Cerrar orden** en el detalle (solo quien puede cobrar). Ventana con dos resultados:
+- **Reparado** → estado `entregado`; cobra el saldo (editable, avisa si queda saldo) y fija `garantiaHasta` (días en Configuración).
+- **Sin reparación** → estado `devuelto`; el cobro se escribe ahí mismo (por defecto `valorRevision` de Configuración, puede ser **0**) y queda en `totalFinal`, que reemplaza el total de la orden. Repuestos del inventario marcados vuelven al stock. Si el cliente abonó más, se registra la devolución como egreso en Caja (abono negativo con `devolucion: true`). Motivo en `notaCierre`.
+- Estado `cancelado` = "Sin arreglo (por recoger)": sigue activo hasta que se cierra.
+- Al cerrar se ofrece imprimir el comprobante de salida.
+
 ## Roles
 Dueño y Administrador: todo. Recepción: inicio, órdenes, clientes, equipos, inventario, préstamos, caja. Técnico: inicio, sus órdenes, equipos, inventario, sus préstamos.
 

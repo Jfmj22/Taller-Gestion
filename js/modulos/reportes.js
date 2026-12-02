@@ -42,10 +42,11 @@ export async function render(el, ctx, params) {
       <div class="tarjeta dato" style="--c:#16a34a"><span>Ingresos del mes</span><strong>${pesos(ing)}</strong></div>
       <div class="tarjeta dato" style="--c:#dc2626"><span>Egresos del mes</span><strong>${pesos(egr)}</strong></div>
       <div class="tarjeta dato" style="--c:var(--primario)"><span>Diferencia</span><strong>${pesos(ing - egr)}</strong></div>
-      <div class="tarjeta dato" style="--c:#0ea5e9"><span>Órdenes recibidas / entregadas</span><strong>${recibidas.length} / ${entregadas.length}</strong></div>
+      <div class="tarjeta dato" style="--c:#0ea5e9"><span>Recibidas / cerradas</span><strong>${recibidas.length} / ${entregadas.length}</strong></div>
+      <div class="tarjeta dato" style="--c:#16a34a"><span>Reparadas / devueltas sin arreglo</span><strong>${entregadas.filter((o) => o.estado === 'entregado').length} / ${entregadas.filter((o) => o.estado === 'devuelto').length}</strong></div>
     </div>
     <div class="rejilla-2">
-      <div class="tarjeta"><h3>Por técnico (órdenes entregadas)</h3>
+      <div class="tarjeta"><h3>Por técnico (órdenes cerradas)</h3>
         ${porTecnico.length ? `<table class="tabla compacta"><thead><tr><th>Técnico</th><th class="num">Órdenes</th><th class="num">Facturado</th><th class="num">Comisión</th></tr></thead>
         <tbody>${porTecnico.map((x) => `<tr><td>${h(x.u.nombre)}</td><td class="num">${x.n}</td><td class="num">${pesos(x.total)}</td><td class="num">${pesos(x.comision)}</td></tr>`).join('')}</tbody></table>
         <p class="nota">Comisión = % del técnico × mano de obra.</p>` : vacio('Sin órdenes entregadas este mes')}

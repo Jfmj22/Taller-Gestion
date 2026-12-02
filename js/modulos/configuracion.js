@@ -52,6 +52,8 @@ export async function render(el, ctx) {
           <label>Siguiente número<input name="consecutivo" inputmode="numeric" value="${c.consecutivo}"></label>
           <label>Alerta "sin recoger" después de (días)<input name="diasSinRecoger" inputmode="numeric" value="${c.diasSinRecoger}"></label>
           <label>Préstamos vencen a los (días)<input name="diasPrestamo" inputmode="numeric" value="${c.diasPrestamo}"></label>
+          <label>Valor de revisión cuando no tiene arreglo<input name="valorRevision" inputmode="numeric" value="${c.valorRevision || 0}"></label>
+          <label>Garantía de reparación (días)<input name="garantiaDias" inputmode="numeric" value="${c.garantiaDias ?? 30}"></label>
           <label class="ancho">Tipos de equipo (separados por coma)<input name="tiposEquipo" value="${h(c.tiposEquipo)}"></label>
           <label class="ancho">Texto al pie del recibo (condiciones, garantía)<textarea name="textoRecibo" rows="3">${h(c.textoRecibo)}</textarea></label>
         </div>
@@ -105,7 +107,9 @@ export async function render(el, ctx) {
       ...c, ...d, logo,
       consecutivo: Math.max(1, num(d.consecutivo)),
       diasSinRecoger: Math.max(1, num(d.diasSinRecoger)),
-      diasPrestamo: Math.max(1, num(d.diasPrestamo))
+      diasPrestamo: Math.max(1, num(d.diasPrestamo)),
+      valorRevision: Math.max(0, num(d.valorRevision)),
+      garantiaDias: Math.max(0, num(d.garantiaDias))
     };
     await guardar('config', nueva);
     await registrarActividad('Cambió la configuración');

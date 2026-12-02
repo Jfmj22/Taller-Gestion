@@ -7,11 +7,13 @@ export const ESTADOS = {
   repuesto:   { nombre: 'Esperando repuesto',    color: '#a855f7' },
   reparacion: { nombre: 'En reparación',         color: '#2563eb' },
   listo:      { nombre: 'Listo para entregar',   color: '#16a34a' },
-  entregado:  { nombre: 'Entregado',             color: '#334155' },
-  cancelado:  { nombre: 'Sin reparar / cancelado', color: '#dc2626' }
+  cancelado:  { nombre: 'Sin arreglo (por recoger)', color: '#dc2626' },
+  entregado:  { nombre: 'Entregado – reparado',  color: '#334155' },
+  devuelto:   { nombre: 'Devuelto sin reparar',  color: '#7f1d1d' }
 };
 
-export const ESTADOS_ACTIVOS = ['recibido', 'diagnostico', 'aprobacion', 'repuesto', 'reparacion', 'listo'];
+export const ESTADOS_ACTIVOS = ['recibido', 'diagnostico', 'aprobacion', 'repuesto', 'reparacion', 'listo', 'cancelado'];
+export const ESTADOS_CERRADOS = ['entregado', 'devuelto'];
 
 export const ROLES = {
   dueno:     { nombre: 'Dueño' },
@@ -60,6 +62,8 @@ export const CONFIG_INICIAL = {
   consecutivo: 1,
   diasPrestamo: 7,
   diasSinRecoger: 15,
+  valorRevision: 0,
+  garantiaDias: 30,
   tiposEquipo: 'Impresora, Multifuncional, Fotocopiadora, Escáner, Plotter, Otro',
   textoRecibo: 'Los equipos no reclamados después de 30 días no son responsabilidad del taller. Garantía de 30 días sobre la reparación realizada.'
 };

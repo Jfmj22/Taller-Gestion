@@ -63,7 +63,7 @@ async function nuevo(ctx, productos, usuarios, clientes, ordenes) {
   const cfg = await leerConfig();
   const activos = productos.filter((p) => p.activo !== false);
   const personas = usuarios.filter((u) => u.activo !== false);
-  const abiertas = ordenes.filter((o) => !['entregado', 'cancelado'].includes(o.estado));
+  const abiertas = ordenes.filter((o) => !['entregado', 'devuelto'].includes(o.estado));
   const vence = new Date(Date.now() + cfg.diasPrestamo * 86400000);
   const venceISO = new Date(vence - vence.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 

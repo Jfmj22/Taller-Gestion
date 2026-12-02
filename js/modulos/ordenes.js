@@ -1,6 +1,6 @@
 // Órdenes de trabajo: recibir equipos, diagnóstico, repuestos, abonos, entrega y recibo.
 import { todos, obtener, guardar } from '../db.js';
-import { ESTADOS, ESTADOS_ACTIVOS, METODOS_PAGO } from '../constantes.js';
+import { ESTADOS, ESTADOS_ACTIVOS, ESTADOS_CERRADOS, METODOS_PAGO } from '../constantes.js';
 import { h, $, $$, pesos, num, fecha, fechaHora, diasDesde, formObj, toast, modal, confirmar, opciones, insignia, vacio, imprimir, isoATs, tsAISO } from '../ui.js';
 import { totalesOrden, siguienteNumero, equipoTexto, registrarCaja, registrarActividad, moverStock, stockDisponible, telefonoWhatsApp, leerConfig } from '../logica.js';
 import { puedeCobrar, esAdmin } from '../sesion.js';
@@ -46,7 +46,8 @@ export async function render(el, ctx, params) {
     </div>
     <div class="tarjeta tabla-envoltura"><table class="tabla"><thead>${cabeceraOrdenes}</thead><tbody id="filas"></tbody></table></div>`;
 
-  if (params.q && !params.estado) $('#estado', el).value = 'todas';
+  if (params.estado) $('#estado', el).value = params.estado;
+  else if (params.q) $('#estado', el).value = 'todas';
 
   const pintar = () => {
     const q = $('#q', el).value.toLowerCase().trim();
@@ -207,6 +208,7 @@ export async function abrirOrden(ctx, id, alCambiar) {
 
   function pintar() {
     const t = totalesOrden(o);
+    const cerrada = ESTADOS_CERRADOS.includes(o.estado);
     const nombre = (uid) => usuarios.find((u) => u.id === uid)?.nombre || '—';
     const wa = telefonoWhatsApp(cliente.telefono);
     const msg = encodeURIComponent(o.estado === 'listo'
@@ -220,6 +222,10 @@ export async function abrirOrden(ctx, id, alCambiar) {
           <button class="btn" id="imprimir">${icono('imprimir')} Recibo</button>
         </div>
       </div>
+      ${cerrada ? `<div class="aviso ${o.estado === 'devuelto' ? 'rosa' : 'verde-suave'}">
+        <div><strong>${o.estado === 'devuelto' ? 'Devuelto sin reparar' : 'Entregado reparado'}</strong> el ${fechaHora(o.entregado)} por ${h(nombre(o.cerradoPor))}
+        · Cobro final ${pesos(t.total)}${o.garantiaHasta ? ` · Garantía hasta ${fecha(o.garantiaHasta)}` : ''}${o.notaCierre ? `<br><span class="sutil">${h(o.notaCierre)}</span>` : ''}</div>
+      </div>` : ''}
       <div class="rejilla-2">
         <div class="caja-info">
           <h3>Cliente</h3>
@@ -231,7 +237,7 @@ export async function abrirOrden(ctx, id, alCambiar) {
           <p>${h(o.falla)}</p>
         </div>
         <div class="caja-info">
-          <label>Estado<select id="o-estado" ${o.estado === 'entregado' && !esAdmin() ? 'disabled' : ''}>${opciones(Object.entries(ESTADOS).map(([k, v]) => [k, v.nombre]), o.estado)}</select></label>
+          <label>Estado<select id="o-estado" ${cerrada && !esAdmin() ? 'disabled' : ''}>${opciones(Object.entries(ESTADOS).filter(([k]) => !ESTADOS_CERRADOS.includes(k) || k === o.estado).map(([k, v]) => [k, v.nombre]), o.estado)}</select></label>
           <label>Técnico<select id="tecnico"><option value="">Sin asignar</option>${opciones(tecnicos.map((x) => [x.id, x.nombre]), o.tecnicoId)}</select></label>
           <label>Fecha prometida<input type="date" id="prometida" value="${tsAISO(o.prometida)}"></label>
           <label>Diagnóstico / trabajo realizado<textarea id="diagnostico" rows="4">${h(o.diagnostico)}</textarea></label>
@@ -256,14 +262,14 @@ export async function abrirOrden(ctx, id, alCambiar) {
       </form>
 
       <div class="totales">
-        <div><span>Total</span><strong>${pesos(t.total)}</strong></div>
+        <div><span>Total${o.totalFinal != null ? ' (cobro sin reparación)' : ''}</span><strong>${pesos(t.total)}</strong></div>
         <div><span>Abonado</span><strong>${pesos(t.abonado)}</strong></div>
         <div class="${t.saldo > 0 ? 'rojo' : 'verde'}"><span>Saldo</span><strong>${pesos(t.saldo)}</strong></div>
       </div>
 
       ${puedeCobrar() ? `
       <h3>Abonos</h3>
-      <ul class="lista-simple">${(o.abonos || []).map((a) => `<li>${fechaHora(a.fecha)} · ${h(a.metodo)} · <strong>${pesos(a.valor)}</strong> <span class="sutil">por ${h(nombre(a.usuarioId))}</span></li>`).join('') || '<li class="sutil">Sin abonos</li>'}</ul>
+      <ul class="lista-simple">${(o.abonos || []).map((a) => `<li>${fechaHora(a.fecha)} · ${h(a.metodo)} · <strong>${pesos(a.valor)}</strong>${a.devolucion ? " (devolución al cliente)" : ""} <span class="sutil">por ${h(nombre(a.usuarioId))}</span></li>`).join('') || '<li class="sutil">Sin abonos</li>'}</ul>
       <form class="agregar-item" id="f-abono">
         <input name="valor" inputmode="numeric" placeholder="Valor" required class="input-corto">
         <select name="metodo">${opciones(METODOS_PAGO.map((x) => [x, x]))}</select>
@@ -275,7 +281,7 @@ export async function abrirOrden(ctx, id, alCambiar) {
       </details>
 
       <div class="acciones">
-        ${o.estado !== 'entregado' && puedeCobrar() ? `<button class="btn primario" id="entregar">Entregar equipo</button>` : ''}
+        ${!cerrada && puedeCobrar() ? `<button class="btn primario" id="cerrar-orden">Cerrar orden (entregar o devolver)</button>` : ''}
       </div>`;
 
     // Eventos
@@ -331,15 +337,124 @@ export async function abrirOrden(ctx, id, alCambiar) {
       toast('Abono registrado');
     };
 
-    const bEntregar = $('#entregar', m.el);
-    if (bEntregar) bEntregar.onclick = async () => {
-      const t2 = totalesOrden(o);
-      if (t2.saldo > 0 && !(await confirmar(`La orden tiene un saldo pendiente de ${pesos(t2.saldo)}. ¿Entregar sin pagar el saldo?`, 'Entregar con saldo'))) return;
-      o.estado = 'entregado';
+    const bCerrar = $('#cerrar-orden', m.el);
+    if (bCerrar) bCerrar.onclick = () => cerrarOrden();
+  }
+
+  // ---------- Cerrar orden: entregar reparado o devolver sin reparar ----------
+  async function cerrarOrden() {
+    const cfg = await leerConfig();
+    const t = totalesOrden(o);
+    const enInventario = (o.items || []).map((i, n) => ({ ...i, n })).filter((i) => i.productoId);
+    const c = modal({
+      titulo: `Cerrar orden ${o.numero}`,
+      ancho: 560,
+      cuerpo: `
+        <form id="f-cierre">
+          <div class="opciones-cierre">
+            <label class="opcion"><input type="radio" name="resultado" value="reparado" ${o.estado !== 'cancelado' ? 'checked' : ''}><span><strong>Reparado</strong><small>Se entrega funcionando</small></span></label>
+            <label class="opcion"><input type="radio" name="resultado" value="sin_reparar" ${o.estado === 'cancelado' ? 'checked' : ''}><span><strong>Sin reparación</strong><small>Se devuelve al cliente</small></span></label>
+          </div>
+
+          <div id="zona-reparado">
+            <div class="resumen-cobro">
+              <div><span>Total de la orden</span><strong>${pesos(t.total)}</strong></div>
+              <div><span>Ya abonado</span><strong>${pesos(t.abonado)}</strong></div>
+              <div><span>Saldo</span><strong class="${t.saldo > 0 ? 'rojo' : ''}">${pesos(t.saldo)}</strong></div>
+            </div>
+            <label>Garantía (días)<input name="garantia" inputmode="numeric" value="${cfg.garantiaDias}"></label>
+          </div>
+
+          <div id="zona-sin" class="oculto">
+            <label>¿Cuánto se le cobra? (revisión / diagnóstico)
+              <input name="cobroSin" inputmode="numeric" value="${cfg.valorRevision || 0}">
+            </label>
+            <div class="chips-rapidos">
+              <button type="button" class="btn" data-valor="0">No cobrar nada</button>
+              ${cfg.valorRevision ? `<button type="button" class="btn" data-valor="${cfg.valorRevision}">Revisión ${pesos(cfg.valorRevision)}</button>` : ''}
+            </div>
+            <p class="nota" id="nota-sin"></p>
+            ${enInventario.length ? `<h3>Repuestos de inventario usados</h3>
+              ${enInventario.map((i) => `<label class="check"><input type="checkbox" name="devolver" value="${i.n}" checked> Devolver al inventario: ${i.cantidad} × ${h(i.nombre)}</label>`).join('')}` : ''}
+            <label>Motivo (opcional)<input name="nota" placeholder="Ej: tarjeta lógica dañada, repuesto no disponible…"></label>
+          </div>
+
+          <div id="zona-pago">
+            <label id="lbl-cobro">Cobrar ahora<input name="cobro" inputmode="numeric"></label>
+            <label>Método de pago<select name="metodo">${opciones(METODOS_PAGO.map((x) => [x, x]))}</select></label>
+          </div>
+          <p class="nota" id="nota-devolucion"></p>
+
+          <div class="acciones">
+            <button type="button" class="btn" data-cancelar>Cancelar</button>
+            <button class="btn primario" id="confirmar-cierre">Cerrar orden</button>
+          </div>
+        </form>`
+    });
+    const f = $('#f-cierre', c.el);
+    $('[data-cancelar]', c.el).onclick = c.cerrar;
+
+    const actualizar = () => {
+      const sin = f.resultado.value === 'sin_reparar';
+      $('#zona-reparado', c.el).classList.toggle('oculto', sin);
+      $('#zona-sin', c.el).classList.toggle('oculto', !sin);
+      const total = sin ? num(f.cobroSin.value) : t.total;
+      const saldo = total - t.abonado;
+      $('#nota-sin', c.el).textContent = sin ? `Ya abonó ${pesos(t.abonado)}. ${saldo > 0 ? 'Falta cobrar ' + pesos(saldo) : saldo < 0 ? 'Hay que devolverle ' + pesos(-saldo) : 'Queda a paz y salvo.'}` : '';
+      $('#zona-pago', c.el).classList.toggle('oculto', saldo <= 0);
+      if (saldo > 0 && (!f.cobro.dataset.tocado)) f.cobro.value = saldo;
+      $('#nota-devolucion', c.el).textContent = saldo < 0 ? `Se registrará en Caja la devolución de ${pesos(-saldo)} al cliente.` : '';
+      $('#confirmar-cierre', c.el).textContent = sin ? 'Devolver equipo' : 'Entregar equipo';
+    };
+    f.cobro.addEventListener('input', () => { f.cobro.dataset.tocado = '1'; });
+    f.querySelectorAll('[name=resultado]').forEach((r) => { r.onchange = () => { delete f.cobro.dataset.tocado; actualizar(); }; });
+    f.cobroSin.oninput = () => { delete f.cobro.dataset.tocado; actualizar(); };
+    c.el.querySelectorAll('[data-valor]').forEach((b) => { b.onclick = () => { f.cobroSin.value = b.dataset.valor; delete f.cobro.dataset.tocado; actualizar(); }; });
+    actualizar();
+
+    f.onsubmit = async (e) => {
+      e.preventDefault();
+      const sin = f.resultado.value === 'sin_reparar';
+      const d = formObj(f);
+      const total = sin ? num(d.cobroSin) : t.total;
+      const saldo = total - t.abonado;
+      const cobro = saldo > 0 ? Math.min(num(d.cobro), saldo) : 0;
+      if (saldo > 0 && cobro < saldo && !(await confirmar(`Quedará un saldo pendiente de ${pesos(saldo - cobro)}. ¿Cerrar la orden así?`, 'Cerrar con saldo'))) return;
+
+      if (sin) {
+        // Devolver repuestos marcados al inventario y quitarlos de la orden
+        const marcados = [...f.querySelectorAll('[name=devolver]:checked')].map((x) => Number(x.value)).sort((a, b) => b - a);
+        for (const n of marcados) {
+          const i = o.items[n];
+          movimientos.push(await moverStock(i.productoId, i.cantidad, 'devolucion', o.id, `Devuelto al cerrar orden ${o.numero} sin reparación`));
+          o.items.splice(n, 1);
+        }
+        o.totalFinal = total;
+        o.notaCierre = d.nota || '';
+        o.garantiaHasta = null;
+      } else {
+        o.totalFinal = null;
+        const dias = num(d.garantia);
+        o.garantiaHasta = dias > 0 ? Date.now() + dias * 86400000 : null;
+      }
+      if (cobro > 0) {
+        o.abonos.push({ fecha: Date.now(), valor: cobro, metodo: d.metodo, usuarioId: ctx.usuario.id });
+        await registrarCaja({ tipo: 'ingreso', concepto: `Pago orden ${o.numero}`, valor: cobro, metodo: d.metodo, refId: o.id, categoria: 'Órdenes' });
+      }
+      if (saldo < 0) {
+        // Se le devuelve al cliente lo que abonó de más
+        o.abonos.push({ fecha: Date.now(), valor: saldo, metodo: d.metodo || 'Efectivo', usuarioId: ctx.usuario.id, devolucion: true });
+        await registrarCaja({ tipo: 'egreso', concepto: `Devolución de abono orden ${o.numero}`, valor: -saldo, metodo: d.metodo || 'Efectivo', refId: o.id, categoria: 'Devoluciones' });
+      }
+      o.estado = sin ? 'devuelto' : 'entregado';
+      o.resultado = sin ? 'sin_reparar' : 'reparado';
       o.entregado = Date.now();
-      o.historial.push({ fecha: Date.now(), estado: 'entregado', usuarioId: ctx.usuario.id });
-      await guardarOrden('Entregó el equipo');
-      toast('Equipo entregado');
+      o.cerradoPor = ctx.usuario.id;
+      o.historial.push({ fecha: Date.now(), estado: o.estado, usuarioId: ctx.usuario.id });
+      c.cerrar();
+      await guardarOrden(sin ? `Devolvió el equipo sin reparar (cobro ${pesos(total)})` : 'Entregó el equipo reparado');
+      toast(sin ? 'Equipo devuelto' : 'Equipo entregado');
+      if (await confirmar('¿Imprimir el comprobante de salida?', 'Imprimir')) await imprimirOrden(o.id);
     };
   }
   pintar();
@@ -366,7 +481,8 @@ export async function imprimirOrden(id) {
         <tr><th>Accesorios</th><td>${h(o.accesorios || 'Ninguno')}</td></tr>
         <tr><th>Falla reportada</th><td>${h(o.falla)}</td></tr>
         ${o.diagnostico ? `<tr><th>Diagnóstico</th><td>${h(o.diagnostico)}</td></tr>` : ''}
-        <tr><th>Estado</th><td>${h(ESTADOS[o.estado]?.nombre)}${tec ? ' · Técnico: ' + h(tec.nombre) : ''}${o.prometida ? ' · Prometido: ' + fecha(o.prometida) : ''}</td></tr>
+        <tr><th>Estado</th><td>${h(ESTADOS[o.estado]?.nombre)}${tec ? ' · Técnico: ' + h(tec.nombre) : ''}${o.prometida && !o.entregado ? ' · Prometido: ' + fecha(o.prometida) : ''}</td></tr>
+        ${o.entregado ? `<tr><th>Salida</th><td>${fechaHora(o.entregado)}${o.garantiaHasta ? ' · Garantía hasta ' + fecha(o.garantiaHasta) : ''}${o.notaCierre ? ' · ' + h(o.notaCierre) : ''}</td></tr>` : ''}
       </table>
       ${o.items.length || o.manoObra ? `
       <table class="recibo-items">
@@ -375,7 +491,7 @@ export async function imprimirOrden(id) {
         ${o.manoObra ? `<tr><td>Mano de obra</td><td></td><td>${pesos(o.manoObra)}</td></tr>` : ''}
       </table>` : ''}
       <div class="recibo-totales">
-        <span>Total: <strong>${pesos(t.total)}</strong></span>
+        <span>${o.totalFinal != null ? 'Cobro revisión' : 'Total'}: <strong>${pesos(t.total)}</strong></span>
         <span>Abonado: <strong>${pesos(t.abonado)}</strong></span>
         <span>Saldo: <strong>${pesos(t.saldo)}</strong></span>
       </div>

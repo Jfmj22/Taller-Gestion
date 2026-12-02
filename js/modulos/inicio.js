@@ -15,9 +15,9 @@ export async function render(el, ctx) {
   const mias = ctx.usuario.rol === 'tecnico';
   const base = mias ? ordenes.filter((o) => o.tecnicoId === ctx.usuario.id) : ordenes;
   const enTaller = base.filter((o) => ESTADOS_ACTIVOS.includes(o.estado)).sort((a, b) => a.creado - b.creado);
-  const listos = base.filter((o) => o.estado === 'listo');
+  const listos = base.filter((o) => o.estado === 'listo' || o.estado === 'cancelado');
   const sinRecoger = listos.filter((o) => {
-    const h2 = [...(o.historial || [])].reverse().find((x) => x.estado === 'listo');
+    const h2 = [...(o.historial || [])].reverse().find((x) => x.estado === o.estado);
     return (h2?.fecha || o.creado) < limite;
   });
   const hoy = base.filter((o) => o.creado >= inicioHoy);
@@ -32,7 +32,7 @@ export async function render(el, ctx) {
     <form class="buscador grande" id="buscar">${icono('buscar')}<input name="q" placeholder="Busca por N° de orden, nombre o teléfono del cliente, o serial del equipo"><button class="btn">Buscar</button></form>
     <div class="tarjetas">
       <a class="tarjeta dato" href="#/ordenes?estado=activas" style="--c:#0ea5e9"><span>Equipos en el taller</span><strong>${enTaller.length}</strong></a>
-      <a class="tarjeta dato" href="#/ordenes?estado=listo" style="--c:#16a34a"><span>Listos para entregar</span><strong>${listos.length}</strong></a>
+      <a class="tarjeta dato" href="#/ordenes?estado=listo" style="--c:#16a34a"><span>Por entregar (listos o sin arreglo)</span><strong>${listos.length}</strong></a>
       <a class="tarjeta dato" href="#/ordenes?estado=listo" style="--c:var(--acento)"><span>Sin recoger hace +${ctx.config.diasSinRecoger} días</span><strong>${sinRecoger.length}</strong></a>
       <div class="tarjeta dato" style="--c:var(--primario)"><span>Recibidos hoy</span><strong>${hoy.length}</strong></div>
     </div>

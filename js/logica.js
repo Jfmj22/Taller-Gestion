@@ -43,7 +43,8 @@ export async function prestamosVencidos() {
 // ---- Órdenes ----
 export function totalesOrden(o) {
   const items = (o.items || []).reduce((s, i) => s + Number(i.cantidad) * Number(i.precio), 0);
-  const total = items + Number(o.manoObra || 0);
+  // Si la orden se cerró sin reparación, el total es el cobro que se definió al cerrarla (puede ser 0)
+  const total = o.totalFinal != null ? Number(o.totalFinal) : items + Number(o.manoObra || 0);
   const abonado = (o.abonos || []).reduce((s, a) => s + Number(a.valor), 0);
   return { items, total, abonado, saldo: total - abonado };
 }

@@ -4,11 +4,12 @@ import { h, $, num, formObj, toast, confirmar, descargar, hoyISO, textoSobre } f
 import { leerConfig, registrarActividad } from '../logica.js';
 
 const TEMAS = [
-  { nombre: 'Azul profesional', p: '#3b82f6', a: '#06b6d4', b: '#0f172a' },
+  { nombre: 'Morado', p: '#6d28d9', a: '#fbbf24', b: '#4c1d95' },
+  { nombre: 'Azul', p: '#2563eb', a: '#fbbf24', b: '#1e3a8a' },
   { nombre: 'Amarillo', p: '#facc15', a: '#f97316', b: '#18181b' },
-  { nombre: 'Verde', p: '#22c55e', a: '#14b8a6', b: '#052e16' },
+  { nombre: 'Verde', p: '#16a34a', a: '#fbbf24', b: '#14532d' },
   { nombre: 'Naranja', p: '#f97316', a: '#ef4444', b: '#1c1917' },
-  { nombre: 'Morado', p: '#a855f7', a: '#ec4899', b: '#1e1b4b' }
+  { nombre: 'Gris oscuro', p: '#334155', a: '#f97316', b: '#1e293b' }
 ];
 
 export async function render(el, ctx) {
@@ -40,7 +41,7 @@ export async function render(el, ctx) {
         <div class="rejilla">
           <label>Color principal<input type="color" name="colorPrimario" value="${c.colorPrimario}"></label>
           <label>Color de acento<input type="color" name="colorAcento" value="${c.colorAcento}"></label>
-          <label>Color de la barra lateral<input type="color" name="colorBarra" value="${c.colorBarra}"></label>
+          <label>Color de la barra lateral (tarjeta)<input type="color" name="colorBarra" value="${c.colorBarra}"></label>
         </div>
         <div class="temas">${TEMAS.map((t, i) => `<button type="button" class="tema" data-tema="${i}" title="${t.nombre}"><i style="background:${t.b}"></i><i style="background:${t.p}"></i><i style="background:${t.a}"></i></button>`).join('')}</div>
       </section>
@@ -79,6 +80,8 @@ export async function render(el, ctx) {
     s.setProperty('--texto-primario', textoSobre(f.colorPrimario.value));
     s.setProperty('--acento', f.colorAcento.value);
     s.setProperty('--barra', f.colorBarra.value);
+    s.setProperty('--texto-barra', textoSobre(f.colorBarra.value));
+    s.setProperty('--texto-acento', textoSobre(f.colorAcento.value));
   };
   ['colorPrimario', 'colorAcento', 'colorBarra'].forEach((n) => { f[n].oninput = previsualizar; });
   el.querySelectorAll('[data-tema]').forEach((b) => b.onclick = () => {

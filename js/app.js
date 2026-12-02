@@ -41,6 +41,8 @@ export function aplicarMarca(c) {
   s.setProperty('--texto-primario', textoSobre(c.colorPrimario));
   s.setProperty('--acento', c.colorAcento);
   s.setProperty('--barra', c.colorBarra);
+  s.setProperty('--texto-barra', textoSobre(c.colorBarra));
+  s.setProperty('--texto-acento', textoSobre(c.colorAcento));
   document.title = c.nombre;
   const meta = document.querySelector('meta[name=theme-color]');
   if (meta) meta.content = c.colorBarra;
@@ -65,9 +67,8 @@ function dibujarMarco() {
       <div class="marca">
         ${config.logo ? `<img src="${config.logo}" alt="">` : `<div class="marca-inicial">${h(config.nombre.slice(0, 1))}</div>`}
         <div><strong>${h(config.nombre)}</strong><small>${h(config.eslogan)}</small></div>
+        <button class="btn-mas" id="btn-nueva" title="Nueva orden" aria-label="Nueva orden">${icono('mas', 20)}</button>
       </div>
-      <div class="franja"></div>
-      <button class="btn primario btn-nueva" id="btn-nueva">${icono('mas')} Nueva orden</button>
       <nav>
         ${MENU.map((g) => {
           const visibles = g.items.filter((r) => puedeVer(r.id));
@@ -78,25 +79,28 @@ function dibujarMarco() {
       </nav>
       <div class="pie-barra">
         <div><strong>${h(u.nombre)}</strong><small>${h(ROLES[u.rol]?.nombre)}</small></div>
-        <button class="btn-icono" id="btn-salir" title="Cerrar sesión">${icono('salir')}</button>
+        <button class="btn-icono" id="btn-salir" title="Cerrar sesión" aria-label="Cerrar sesión">${icono('salir')}</button>
       </div>
       <div class="estado-red" id="estado-red"></div>
     </aside>
     <div class="cortina" id="cortina"></div>
     <main class="principal">
       <header class="cabecera-movil">
-        <button class="btn-icono" id="btn-menu">${icono('menu', 22)}</button>
+        <button class="btn-icono" id="btn-menu" aria-label="Menú">${icono('menu', 22)}</button>
         <strong>${h(config.nombre)}</strong>
+        <button class="btn-mas" id="btn-nueva-movil" aria-label="Nueva orden">${icono('mas', 18)}</button>
       </header>
       <div id="vista"></div>
     </main>`;
 
   $('#btn-salir').onclick = cerrarSesion;
-  $('#btn-nueva').onclick = async () => {
+  const abrirNueva = async () => {
     cerrarMenuMovil();
     const m = await import('./modulos/ordenes.js');
     m.nuevaOrden(contexto(), () => { navegar(); });
   };
+  $('#btn-nueva').onclick = abrirNueva;
+  $('#btn-nueva-movil').onclick = abrirNueva;
   $('#btn-menu').onclick = () => document.body.classList.add('menu-abierto');
   $('#cortina').onclick = cerrarMenuMovil;
   actualizarRed();
@@ -108,7 +112,9 @@ function actualizarRed() {
   const el = $('#estado-red');
   if (!el) return;
   el.className = 'estado-red ' + (navigator.onLine ? 'en-linea' : 'sin-red');
-  el.textContent = navigator.onLine ? 'Con internet · datos guardados en este equipo' : 'Sin internet · sigues trabajando normal';
+  el.innerHTML = navigator.onLine
+    ? '<div>Con internet<small>Datos guardados en este equipo</small></div>'
+    : '<div>Sin internet<small>Puedes seguir trabajando normal</small></div>';
 }
 window.addEventListener('online', actualizarRed);
 window.addEventListener('offline', actualizarRed);

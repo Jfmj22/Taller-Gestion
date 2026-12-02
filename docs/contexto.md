@@ -7,7 +7,7 @@ App web (PWA) para talleres de servicio técnico (impresoras, fotocopiadoras, et
 - Sin compilación: HTML + CSS + JavaScript con módulos ES. Se edita el archivo y listo.
 
 ## Estado actual (v1, dic 2026)
-- Plantilla genérica: sin nombres ni colores de ningún negocio real. Colores por defecto: azul (`#3b82f6`, `#06b6d4`, barra `#0f172a`). El texto de los botones principales se pone blanco o negro solo, según el color elegido (`textoSobre` en `ui.js`).
+- Plantilla genérica: sin nombres ni colores de ningún negocio real. Colores por defecto: morado (principal `#6d28d9`, acento `#fbbf24`, barra `#4c1d95`). El texto de los botones principales se pone blanco o negro solo, según el color elegido (`textoSobre` en `ui.js`).
 - Los datos viven **solo en el navegador** (IndexedDB). Aún no hay nube ni sincronización.
 - Funciona sin internet gracias al service worker (`sw.js`) y se puede instalar como app.
 - Respaldo manual: Configuración → Descargar / Restaurar respaldo (JSON).
@@ -29,7 +29,9 @@ App web (PWA) para talleres de servicio técnico (impresoras, fotocopiadoras, et
 | `js/modulos/*.js` | Una sección del menú por archivo; cada uno exporta `render(el, ctx, params)` |
 
 ## Menú (orden acordado)
-Nueva orden (botón arriba) · Inicio · **Taller:** Órdenes, Clientes, Equipos · **Inventario:** Productos y repuestos, Préstamos, Compras y proveedores · **Dinero:** Caja, Reportes · **Administración:** Usuarios y técnicos, Configuración.
+Diseño elegido: **tarjeta flotante** del color `--barra` (opción 3 del lienzo de opciones), ítem activo en blanco. Arriba: logo + nombre + botón **+** blanco (Nueva orden). Abajo: usuario/cerrar sesión y el aviso **Con internet / Sin internet** en una pastilla blanca. El contenido va en un panel blanco redondeado sobre un fondo tinte de la marca (`--fondo-app`). Texto de la barra blanco o negro automático (`--texto-barra`).
+
+Secciones: · Inicio · **Taller:** Órdenes, Clientes, Equipos · **Inventario:** Productos y repuestos, Préstamos, Compras y proveedores · **Dinero:** Caja, Reportes · **Administración:** Usuarios y técnicos, Configuración.
 
 ## Datos (stores de IndexedDB)
 `config` (id `negocio`), `usuarios`, `clientes`, `ordenes`, `productos`, `movimientos`, `prestamos`, `proveedores`, `compras`, `caja`, `actividad`.

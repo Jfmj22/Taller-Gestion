@@ -1,6 +1,6 @@
 // Service worker: guarda los archivos de la app en el equipo para que abra sin internet.
 // Al cambiar cualquier archivo de la app, sube el número de VERSION para que se actualice.
-const VERSION = 'taller-v5';
+const VERSION = 'taller-v6';
 const ARCHIVOS = [
   './', './index.html', './manifest.webmanifest', './css/estilos.css',
   './icons/icon-192.png', './icons/icon-512.png',
@@ -25,7 +25,8 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET' || !e.request.url.startsWith(self.location.origin)) return;
   e.respondWith(
-    fetch(e.request)
+    // cache: 'no-cache' obliga a preguntar al servidor si hay versión nueva (si no la hay, responde rápido sin descargar)
+    fetch(e.request, { cache: 'no-cache' })
       .then((r) => {
         const copia = r.clone();
         caches.open(VERSION).then((c) => c.put(e.request, copia));

@@ -17,7 +17,7 @@ App web (PWA) para talleres de servicio técnico (impresoras, fotocopiadoras, et
 |---|---|
 | `index.html` | Página base; carga `js/app.js` |
 | `css/estilos.css` | Todos los estilos. Colores de marca en variables `--primario`, `--acento`, `--barra` |
-| `sw.js` | Modo sin internet. **Subir `VERSION` cada vez que cambie un archivo** y agregar archivos nuevos a `ARCHIVOS` |
+| `sw.js` | Modo sin internet. **Subir `VERSION` cada vez que cambie un archivo** y agregar archivos nuevos a `ARCHIVOS`. Pide los archivos con `cache: 'no-cache'` y la app recarga sola cuando se activa una versión nueva |
 | `manifest.webmanifest` + `icons/` | Datos para instalar la app |
 | `js/app.js` | Menú lateral (grupos), navegación por `#/ruta`, aplica la marca, contadores del menú |
 | `js/db.js` | Base de datos local (IndexedDB): `todos`, `obtener`, `guardar`, `borrar`, exportar/importar |

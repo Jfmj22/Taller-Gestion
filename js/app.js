@@ -173,7 +173,14 @@ async function iniciar() {
 
 // Modo sin conexión: registra el service worker que guarda la app en el equipo
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-  navigator.serviceWorker.register('./sw.js').catch(() => {});
+  navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => reg.update()).catch(() => {});
+  // Cuando se instala una versión nueva de la app, recarga una vez para mostrarla
+  let recargado = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (recargado || !navigator.serviceWorker.controller) return;
+    recargado = true;
+    location.reload();
+  });
 }
 
 // Botón "Instalar app" (Configuración lo usa)

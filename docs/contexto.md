@@ -1,0 +1,47 @@
+# Contexto del proyecto: taller-gestion
+
+App web (PWA) para talleres de servicio técnico (impresoras, fotocopiadoras, etc.): órdenes de trabajo, clientes, equipos, inventario, préstamos, compras, caja y reportes. Pensada como **plantilla multi-negocio**: cada negocio pone su nombre, logo y colores en Configuración.
+
+- Repositorio: `Jfmj22/taller-gestion` (rama `main`)
+- Publicada en GitHub Pages: https://jfmj22.github.io/taller-gestion/
+- Sin compilación: HTML + CSS + JavaScript con módulos ES. Se edita el archivo y listo.
+
+## Estado actual (v1, dic 2026)
+- Los datos viven **solo en el navegador** (IndexedDB). Aún no hay nube ni sincronización.
+- Funciona sin internet gracias al service worker (`sw.js`) y se puede instalar como app.
+- Respaldo manual: Configuración → Descargar / Restaurar respaldo (JSON).
+
+## Estructura de archivos
+| Archivo | Qué hace |
+|---|---|
+| `index.html` | Página base; carga `js/app.js` |
+| `css/estilos.css` | Todos los estilos. Colores de marca en variables `--primario`, `--acento`, `--barra` |
+| `sw.js` | Modo sin internet. **Subir `VERSION` cada vez que cambie un archivo** y agregar archivos nuevos a `ARCHIVOS` |
+| `manifest.webmanifest` + `icons/` | Datos para instalar la app |
+| `js/app.js` | Menú lateral (grupos), navegación por `#/ruta`, aplica la marca, contadores del menú |
+| `js/db.js` | Base de datos local (IndexedDB): `todos`, `obtener`, `guardar`, `borrar`, exportar/importar |
+| `js/constantes.js` | Estados de orden, roles y permisos, tipos de producto, métodos de pago, configuración inicial |
+| `js/logica.js` | Reglas de negocio: stock por movimientos, totales de orden, consecutivo, caja, actividad |
+| `js/sesion.js` | Primer uso, inicio con PIN, permisos (`puedeVer`, `esAdmin`, `puedeCobrar`) |
+| `js/ui.js` | Ayudas: modales, avisos, formato de pesos y fechas, impresión |
+| `js/iconos.js` | Íconos SVG |
+| `js/modulos/*.js` | Una sección del menú por archivo; cada uno exporta `render(el, ctx, params)` |
+
+## Menú (orden acordado)
+Nueva orden (botón arriba) · Inicio · **Taller:** Órdenes, Clientes, Equipos · **Inventario:** Productos y repuestos, Préstamos, Compras y proveedores · **Dinero:** Caja, Reportes · **Administración:** Usuarios y técnicos, Configuración.
+
+## Datos (stores de IndexedDB)
+`config` (id `negocio`), `usuarios`, `clientes`, `ordenes`, `productos`, `movimientos`, `prestamos`, `proveedores`, `compras`, `caja`, `actividad`.
+- Todo registro tiene `id` (UUID), `creado`, `actualizado` y `pendiente: 1` → preparado para sincronizar luego.
+- **Stock = suma de `movimientos`** (no un número fijo), para que no se pisen los cambios al sincronizar varios equipos.
+- Orden: `numero` (prefijo + consecutivo), `clienteId`, `equipo{tipo,marca,modelo,serial}`, `estado`, `items[]`, `manoObra`, `abonos[]`, `historial[]`.
+- Préstamo: `productoId`, `cantidad`, `aTipo` (tecnico/cliente), `aId`, `ordenId`, `vence`, `estado` (prestado/devuelto/consumido/danado/perdido).
+
+## Roles
+Dueño y Administrador: todo. Recepción: inicio, órdenes, clientes, equipos, inventario, préstamos, caja. Técnico: inicio, sus órdenes, equipos, inventario, sus préstamos.
+
+## Pendiente / ideas siguientes
+- Conectar a la nube (Supabase) con sincronización: cola de `pendiente: 1`, número de orden definitivo al sincronizar, tabla `negocios` + `negocio_id` + RLS para multi-negocio.
+- Licencias / prueba gratuita por negocio.
+- Lector de código de barras en órdenes e inventario.
+- Cotizaciones, garantías, envío de recibo por WhatsApp como PDF.

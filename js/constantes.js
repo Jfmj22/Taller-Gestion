@@ -1,0 +1,65 @@
+// Listas fijas que usa toda la app.
+
+export const ESTADOS = {
+  recibido:   { nombre: 'Recibido',              color: '#64748b' },
+  diagnostico:{ nombre: 'En diagnóstico',        color: '#0ea5e9' },
+  aprobacion: { nombre: 'Esperando aprobación',  color: '#f59e0b' },
+  repuesto:   { nombre: 'Esperando repuesto',    color: '#a855f7' },
+  reparacion: { nombre: 'En reparación',         color: '#2563eb' },
+  listo:      { nombre: 'Listo para entregar',   color: '#16a34a' },
+  entregado:  { nombre: 'Entregado',             color: '#334155' },
+  cancelado:  { nombre: 'Sin reparar / cancelado', color: '#dc2626' }
+};
+
+export const ESTADOS_ACTIVOS = ['recibido', 'diagnostico', 'aprobacion', 'repuesto', 'reparacion', 'listo'];
+
+export const ROLES = {
+  dueno:     { nombre: 'Dueño' },
+  admin:     { nombre: 'Administrador' },
+  recepcion: { nombre: 'Recepción / Caja' },
+  tecnico:   { nombre: 'Técnico' }
+};
+
+// Qué secciones del menú ve cada rol
+export const PERMISOS = {
+  dueno:     '*',
+  admin:     '*',
+  recepcion: ['inicio', 'ordenes', 'clientes', 'equipos', 'inventario', 'prestamos', 'caja'],
+  tecnico:   ['inicio', 'ordenes', 'equipos', 'inventario', 'prestamos']
+};
+
+export const TIPOS_PRODUCTO = {
+  repuesto:    'Repuesto',
+  producto:    'Producto para venta',
+  herramienta: 'Herramienta',
+  reemplazo:   'Equipo de reemplazo'
+};
+
+export const METODOS_PAGO = ['Efectivo', 'Nequi', 'Daviplata', 'Transferencia', 'Tarjeta'];
+
+export const ESTADOS_PRESTAMO = {
+  prestado:  'Prestado',
+  devuelto:  'Devuelto',
+  consumido: 'Usado en orden',
+  danado:    'Dañado',
+  perdido:   'Perdido'
+};
+
+export const CONFIG_INICIAL = {
+  id: 'negocio',
+  nombre: 'Mi Taller',
+  eslogan: 'Servicio técnico',
+  nit: '',
+  telefono: '',
+  direccion: '',
+  logo: '',
+  colorPrimario: '#facc15',
+  colorAcento: '#ec4899',
+  colorBarra: '#111827',
+  prefijo: '',
+  consecutivo: 1,
+  diasPrestamo: 7,
+  diasSinRecoger: 15,
+  tiposEquipo: 'Impresora, Multifuncional, Fotocopiadora, Escáner, Plotter, Otro',
+  textoRecibo: 'Los equipos no reclamados después de 30 días no son responsabilidad del taller. Garantía de 30 días sobre la reparación realizada.'
+};

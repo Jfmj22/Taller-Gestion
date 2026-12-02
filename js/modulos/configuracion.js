@@ -1,11 +1,11 @@
 // Configuración: datos del negocio, marca (logo y colores), reglas, respaldo e instalación.
 import { guardar, exportarTodo, importarTodo } from '../db.js';
-import { h, $, num, formObj, toast, confirmar, descargar, hoyISO } from '../ui.js';
+import { h, $, num, formObj, toast, confirmar, descargar, hoyISO, textoSobre } from '../ui.js';
 import { leerConfig, registrarActividad } from '../logica.js';
 
 const TEMAS = [
-  { nombre: 'Amarillo / rosa', p: '#facc15', a: '#ec4899', b: '#111827' },
   { nombre: 'Azul profesional', p: '#3b82f6', a: '#06b6d4', b: '#0f172a' },
+  { nombre: 'Amarillo', p: '#facc15', a: '#f97316', b: '#18181b' },
   { nombre: 'Verde', p: '#22c55e', a: '#14b8a6', b: '#052e16' },
   { nombre: 'Naranja', p: '#f97316', a: '#ef4444', b: '#1c1917' },
   { nombre: 'Morado', p: '#a855f7', a: '#ec4899', b: '#1e1b4b' }
@@ -47,7 +47,7 @@ export async function render(el, ctx) {
       <section class="tarjeta">
         <h2>Órdenes</h2>
         <div class="rejilla">
-          <label>Prefijo del número (opcional)<input name="prefijo" value="${h(c.prefijo)}" placeholder="Ej: CK"></label>
+          <label>Prefijo del número (opcional)<input name="prefijo" value="${h(c.prefijo)}" placeholder="Ej: A"></label>
           <label>Siguiente número<input name="consecutivo" inputmode="numeric" value="${c.consecutivo}"></label>
           <label>Alerta "sin recoger" después de (días)<input name="diasSinRecoger" inputmode="numeric" value="${c.diasSinRecoger}"></label>
           <label>Préstamos vencen a los (días)<input name="diasPrestamo" inputmode="numeric" value="${c.diasPrestamo}"></label>
@@ -76,6 +76,7 @@ export async function render(el, ctx) {
   const previsualizar = () => {
     const s = document.documentElement.style;
     s.setProperty('--primario', f.colorPrimario.value);
+    s.setProperty('--texto-primario', textoSobre(f.colorPrimario.value));
     s.setProperty('--acento', f.colorAcento.value);
     s.setProperty('--barra', f.colorBarra.value);
   };

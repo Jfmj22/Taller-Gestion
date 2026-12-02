@@ -37,8 +37,8 @@ function pantallaInicial(raiz, alTerminar) {
       <form class="tarjeta-acceso" autocomplete="off">
         <h1>Bienvenido</h1>
         <p class="sutil">Configura tu negocio para empezar. Todo se guarda en este equipo y luego podrás cambiarlo en Configuración.</p>
-        <label>Nombre del negocio<input name="negocio" required placeholder="Ej: Color King"></label>
-        <label>Eslogan o actividad<input name="eslogan" placeholder="Impresoras & Fotocopiadoras"></label>
+        <label>Nombre del negocio<input name="negocio" required placeholder="Pon el nombre de tu negocio"></label>
+        <label>Eslogan o actividad<input name="eslogan" placeholder="Ej: Servicio técnico, Ferretería, Papelería…"></label>
         <label>Tu nombre<input name="nombre" required></label>
         <label>PIN de 4 dígitos (para entrar)<input name="pin" required inputmode="numeric" pattern="\\d{4}" maxlength="4" type="password"></label>
         <button class="btn primario grande">Crear y entrar</button>

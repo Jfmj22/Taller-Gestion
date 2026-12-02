@@ -7,6 +7,7 @@ App web (PWA) para talleres de servicio técnico (impresoras, fotocopiadoras, et
 - Sin compilación: HTML + CSS + JavaScript con módulos ES. Se edita el archivo y listo.
 
 ## Estado actual (v1, dic 2026)
+- Plantilla genérica: sin nombres ni colores de ningún negocio real. Colores por defecto: azul (`#3b82f6`, `#06b6d4`, barra `#0f172a`). El texto de los botones principales se pone blanco o negro solo, según el color elegido (`textoSobre` en `ui.js`).
 - Los datos viven **solo en el navegador** (IndexedDB). Aún no hay nube ni sincronización.
 - Funciona sin internet gracias al service worker (`sw.js`) y se puede instalar como app.
 - Respaldo manual: Configuración → Descargar / Restaurar respaldo (JSON).

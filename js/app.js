@@ -3,7 +3,7 @@ import { leerConfig, productosConStockBajo, prestamosVencidos } from './logica.j
 import { todos } from './db.js';
 import { ESTADOS_ACTIVOS, ROLES } from './constantes.js';
 import { sesion, restaurarSesion, pedirAcceso, puedeVer, cerrarSesion } from './sesion.js';
-import { h, $ } from './ui.js';
+import { h, $, textoSobre } from './ui.js';
 import { icono } from './iconos.js';
 
 // Menú organizado por grupos, en el orden del flujo de trabajo del negocio
@@ -38,6 +38,7 @@ let config;
 export function aplicarMarca(c) {
   const s = document.documentElement.style;
   s.setProperty('--primario', c.colorPrimario);
+  s.setProperty('--texto-primario', textoSobre(c.colorPrimario));
   s.setProperty('--acento', c.colorAcento);
   s.setProperty('--barra', c.colorBarra);
   document.title = c.nombre;

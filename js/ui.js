@@ -127,3 +127,10 @@ export function descargar(nombre, contenido, tipo = 'application/json') {
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
+
+// Texto blanco o negro según qué tan claro sea el color de fondo
+export function textoSobre(hex) {
+  const n = parseInt(String(hex).replace('#', ''), 16);
+  const r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+  return (0.299 * r + 0.587 * g + 0.114 * b) > 165 ? '#111111' : '#ffffff';
+}

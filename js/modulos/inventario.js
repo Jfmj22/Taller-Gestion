@@ -14,7 +14,10 @@ export async function render(el, ctx, params) {
   el.innerHTML = `
     <div class="titulo-vista">
       <div><h1>Productos y repuestos</h1><p class="sutil">${productos.length} artículos</p></div>
-      ${admin ? `<button class="btn primario" id="nuevo">${icono('mas')} Nuevo artículo</button>` : ''}
+      <div class="acciones-cab">
+        <a class="btn" href="#/prestamos">${icono('prestamos')} Préstamos<b class="contador" data-contador="prestamos"></b></a>
+        ${admin ? `<button class="btn primario" id="nuevo">${icono('mas')} Nuevo artículo</button>` : ''}
+      </div>
     </div>
     <div class="filtros">
       <div class="buscador">${icono('buscar')}<input id="q" placeholder="Nombre o código (puedes usar el lector de código de barras)"></div>

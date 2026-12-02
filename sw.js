@@ -1,10 +1,10 @@
 // Service worker: guarda los archivos de la app en el equipo para que abra sin internet.
 // Al cambiar cualquier archivo de la app, sube el número de VERSION para que se actualice.
-const VERSION = 'taller-v4';
+const VERSION = 'taller-v5';
 const ARCHIVOS = [
   './', './index.html', './manifest.webmanifest', './css/estilos.css',
   './icons/icon-192.png', './icons/icon-512.png',
-  './js/app.js', './js/db.js', './js/ui.js', './js/logica.js', './js/sesion.js', './js/constantes.js', './js/iconos.js',
+  './js/app.js', './js/db.js', './js/ui.js', './js/logica.js', './js/sesion.js', './js/constantes.js', './js/iconos.js', './js/menu.js',
   './js/modulos/inicio.js', './js/modulos/ordenes.js', './js/modulos/clientes.js', './js/modulos/equipos.js',
   './js/modulos/inventario.js', './js/modulos/prestamos.js', './js/modulos/compras.js',
   './js/modulos/caja.js', './js/modulos/reportes.js', './js/modulos/usuarios.js', './js/modulos/configuracion.js'

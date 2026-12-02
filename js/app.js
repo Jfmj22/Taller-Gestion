@@ -5,32 +5,23 @@ import { ESTADOS_ACTIVOS, ROLES } from './constantes.js';
 import { sesion, restaurarSesion, pedirAcceso, puedeVer, cerrarSesion } from './sesion.js';
 import { h, $, textoSobre } from './ui.js';
 import { icono } from './iconos.js';
+import { MENU } from './menu.js';
 
-// Menú organizado por grupos, en el orden del flujo de trabajo del negocio
-const MENU = [
-  { grupo: null, items: [
-    { id: 'inicio', titulo: 'Inicio', cargar: () => import('./modulos/inicio.js') }
-  ]},
-  { grupo: 'Taller', items: [
-    { id: 'ordenes', titulo: 'Órdenes de trabajo', cargar: () => import('./modulos/ordenes.js') },
-    { id: 'clientes', titulo: 'Clientes', cargar: () => import('./modulos/clientes.js') },
-    { id: 'equipos', titulo: 'Equipos', cargar: () => import('./modulos/equipos.js') }
-  ]},
-  { grupo: 'Inventario', items: [
-    { id: 'inventario', titulo: 'Productos y repuestos', cargar: () => import('./modulos/inventario.js') },
-    { id: 'prestamos', titulo: 'Préstamos', cargar: () => import('./modulos/prestamos.js') },
-    { id: 'compras', titulo: 'Compras y proveedores', cargar: () => import('./modulos/compras.js') }
-  ]},
-  { grupo: 'Dinero', items: [
-    { id: 'caja', titulo: 'Caja', cargar: () => import('./modulos/caja.js') },
-    { id: 'reportes', titulo: 'Reportes', cargar: () => import('./modulos/reportes.js') }
-  ]},
-  { grupo: 'Administración', items: [
-    { id: 'usuarios', titulo: 'Usuarios y técnicos', cargar: () => import('./modulos/usuarios.js') },
-    { id: 'configuracion', titulo: 'Configuración', cargar: () => import('./modulos/configuracion.js') }
-  ]}
-];
-const RUTAS = Object.fromEntries(MENU.flatMap((g) => g.items).map((r) => [r.id, r]));
+// Qué archivo carga cada sección (el orden y los nombres del menú están en menu.js)
+const CARGAR = {
+  inicio: () => import('./modulos/inicio.js'),
+  ordenes: () => import('./modulos/ordenes.js'),
+  clientes: () => import('./modulos/clientes.js'),
+  equipos: () => import('./modulos/equipos.js'),
+  inventario: () => import('./modulos/inventario.js'),
+  prestamos: () => import('./modulos/prestamos.js'),
+  compras: () => import('./modulos/compras.js'),
+  caja: () => import('./modulos/caja.js'),
+  reportes: () => import('./modulos/reportes.js'),
+  usuarios: () => import('./modulos/usuarios.js'),
+  configuracion: () => import('./modulos/configuracion.js')
+};
+const RUTAS = Object.fromEntries(MENU.flatMap((g) => g.items).map((r) => [r.id, { ...r, cargar: CARGAR[r.id] }]));
 
 const raiz = document.getElementById('app');
 let config;
@@ -71,7 +62,7 @@ function dibujarMarco() {
       </div>
       <nav>
         ${MENU.map((g) => {
-          const visibles = g.items.filter((r) => puedeVer(r.id));
+          const visibles = g.items.filter((r) => !r.oculto && puedeVer(r.id));
           if (!visibles.length) return '';
           return `${g.grupo ? `<div class="grupo">${g.grupo}</div>` : ''}
             ${visibles.map((r) => `<a href="#/${r.id}" data-ruta="${r.id}">${icono(r.id)}<span>${r.titulo}</span><b class="contador" data-contador="${r.id}"></b></a>`).join('')}`;
@@ -85,9 +76,10 @@ function dibujarMarco() {
     </aside>
     <div class="cortina" id="cortina"></div>
     <main class="principal">
-      <header class="cabecera-movil">
-        <button class="btn-icono" id="btn-menu" aria-label="Menú">${icono('menu', 22)}</button>
+      <header class="cabecera">
+        <button class="btn-icono btn-menu" id="btn-menu" aria-label="Abrir menú" title="Menú">${icono('menu', 22)}</button>
         <strong>${h(config.nombre)}</strong>
+        <span class="punto-red" id="punto-red" title=""></span>
         <button class="btn-mas" id="btn-nueva-movil" aria-label="Nueva orden">${icono('mas', 18)}</button>
       </header>
       <div id="vista"></div>
@@ -107,8 +99,14 @@ function dibujarMarco() {
 }
 
 const cerrarMenuMovil = () => document.body.classList.remove('menu-abierto');
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') cerrarMenuMovil(); });
 
 function actualizarRed() {
+  const punto = $('#punto-red');
+  if (punto) {
+    punto.className = 'punto-red ' + (navigator.onLine ? 'en-linea' : 'sin-red');
+    punto.title = navigator.onLine ? 'Con internet' : 'Sin internet';
+  }
   const el = $('#estado-red');
   if (!el) return;
   el.className = 'estado-red ' + (navigator.onLine ? 'en-linea' : 'sin-red');
@@ -122,10 +120,10 @@ window.addEventListener('offline', actualizarRed);
 export async function refrescarContadores() {
   const [ordenes, bajos, vencidos] = await Promise.all([todos('ordenes'), productosConStockBajo(), prestamosVencidos()]);
   const poner = (id, n, alerta) => {
-    const el = document.querySelector(`[data-contador="${id}"]`);
-    if (!el) return;
-    el.textContent = n || '';
-    el.classList.toggle('alerta', !!alerta);
+    document.querySelectorAll(`[data-contador="${id}"]`).forEach((el) => {
+      el.textContent = n || '';
+      el.classList.toggle('alerta', !!alerta);
+    });
   };
   poner('ordenes', ordenes.filter((o) => ESTADOS_ACTIVOS.includes(o.estado)).length);
   poner('inventario', bajos.length, true);

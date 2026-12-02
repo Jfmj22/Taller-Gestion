@@ -26,10 +26,15 @@ App web (PWA) para talleres de servicio técnico (impresoras, fotocopiadoras, et
 | `js/sesion.js` | Primer uso, inicio con PIN, permisos (`puedeVer`, `esAdmin`, `puedeCobrar`) |
 | `js/ui.js` | Ayudas: modales, avisos, formato de pesos y fechas, impresión |
 | `js/iconos.js` | Íconos SVG |
+| `js/menu.js` | Lista de secciones (grupos, nombre, descripción, `oculto`). La usan la barra lateral y los accesos rápidos del Inicio |
 | `js/modulos/*.js` | Una sección del menú por archivo; cada uno exporta `render(el, ctx, params)` |
 
 ## Menú (orden acordado)
-Diseño elegido: **tarjeta flotante** del color `--barra` (opción 3 del lienzo de opciones), ítem activo en blanco. Arriba: logo + nombre + botón **+** blanco (Nueva orden). Abajo: usuario/cerrar sesión y el aviso **Con internet / Sin internet** en una pastilla blanca. El contenido va en un panel blanco redondeado sobre un fondo tinte de la marca (`--fondo-app`). Texto de la barra blanco o negro automático (`--texto-barra`).
+La barra lateral está **escondida** y se abre con el botón de tres líneas (arriba a la izquierda, en una barra superior que también trae el nombre del negocio, un punto verde/naranja de internet y el botón +). Diseño de la barra: **tarjeta flotante** del color `--barra` (opción 3 del lienzo de opciones), ítem activo en blanco. Arriba: logo + nombre + botón **+** blanco (Nueva orden). Abajo: usuario/cerrar sesión y el aviso **Con internet / Sin internet** en una pastilla blanca. El contenido va en un panel blanco redondeado sobre un fondo tinte de la marca (`--fondo-app`). Texto de la barra blanco o negro automático (`--texto-barra`).
+
+**Préstamos** está oculto en la barra y en los accesos (`oculto: true` en menu.js); se entra desde un botón en Productos y repuestos o desde la alerta de vencidos.
+
+**Inicio:** buscador, alertas, accesos rápidos en cuadros por grupo (con contadores) y la tabla de equipos en el taller. Se quitaron las tarjetas de números y el botón Nueva orden.
 
 Secciones: · Inicio · **Taller:** Órdenes, Clientes, Equipos · **Inventario:** Productos y repuestos, Préstamos, Compras y proveedores · **Dinero:** Caja, Reportes · **Administración:** Usuarios y técnicos, Configuración.
 
